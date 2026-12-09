@@ -58,7 +58,9 @@ export function Callout({ type = "info", title, children }: CalloutProps) {
       tone={tone}
       description=""
       icon={type.startsWith("lvl_") ? <GraduationCap /> : undefined}
-      className="divine-callout my-7"
+      // Icon at the top, beside the title: Alert centres it, which leaves it
+      // floating mid-box once the body runs to a few lines.
+      className="divine-callout my-7 items-start"
     >
       <div className="text-divine-text text-[13px] leading-[18px] font-bold">
         {title || defaultTitles[type]}
