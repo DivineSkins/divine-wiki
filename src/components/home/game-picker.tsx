@@ -42,6 +42,10 @@ const GAME_ART: Record<string, { box: string; img: string }> = {
     box: "bottom-[-1.5px] left-[-1px] h-[237px] w-[178px]",
     img: "left-[0.01%] top-0 h-[105.43%] w-[99.99%]",
   },
+  "honkai-star-rail": {
+    box: "bottom-[-1.5px] left-[-1px] h-[237px] w-[178px]",
+    img: "inset-0 size-full object-cover",
+  },
 };
 
 function GameArt({ slug, cover }: { slug: string; cover?: string }) {
