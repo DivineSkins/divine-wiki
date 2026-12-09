@@ -31,6 +31,8 @@ import {
   type SettingsLabels,
 } from "@/components/appearance-settings";
 import { useContributePicker } from "@/components/contribute-picker";
+import { GameGlyph } from "@/components/game-glyph";
+import { hasGameGlyph } from "@/lib/game-glyphs";
 import type { GameEntry } from "@/lib/games";
 import { homePath } from "@/lib/i18n";
 
@@ -62,53 +64,27 @@ const MENU_ITEM = menuItemClassName({
   className: "justify-between no-underline",
 });
 
-// Each game's glyph, as a mask on its 512px tile (the site's GameIcon).
-const GAME_GLYPHS: Record<string, { src: string; size: string }> = {
-  lol: { src: "/brand/games/lol-glyph.svg", size: "100%" },
-  deadlock: { src: "/brand/games/deadlock-glyph.svg", size: "69.14%" },
-  "genshin-impact": {
-    src: "/brand/games/genshin-impact-glyph.svg",
-    size: "100%",
-  },
-  "zenless-zone-zero": {
-    src: "/brand/games/zenless-zone-zero-glyph.svg",
-    size: "100%",
-  },
-  "wuthering-waves": {
-    src: "/brand/games/wuthering-waves-glyph.svg",
-    size: "100%",
-  },
-};
+const GAME_TILE = "size-6 rounded-[7px]";
 
 function GameIcon({ game }: { game: GameEntry }) {
-  const glyph = GAME_GLYPHS[game.slug];
-  const tile = cn(
-    iconTileVariants({ size: null, tone: null }),
-    "relative size-6 overflow-hidden rounded-[7px]",
-  );
-  // A game added later has no glyph here yet: its cover.
-  if (!glyph) {
+  // A game added later has no glyph yet: its cover.
+  if (!hasGameGlyph(game.slug)) {
     return (
-      <span aria-hidden className={tile}>
+      <span
+        aria-hidden
+        className={cn(
+          iconTileVariants({ size: null, tone: null }),
+          "relative overflow-hidden",
+          GAME_TILE,
+        )}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny box-art thumbnail */}
         <img src={game.cover} alt="" className="size-full object-cover" />
       </span>
     );
   }
-  const mask = `url(${glyph.src}) center / ${glyph.size} no-repeat`;
   return (
-    <span aria-hidden className={tile}>
-      <span
-        className="absolute inset-0 block"
-        style={{
-          background: game.href
-            ? "linear-gradient(180deg, var(--divine-highlight) 0%, var(--divine-accent) 100%)"
-            : "var(--color-divine-muted)",
-          mask,
-          WebkitMask: mask,
-        }}
-      />
-    </span>
+    <GameGlyph slug={game.slug} muted={!game.href} className={GAME_TILE} />
   );
 }
 
