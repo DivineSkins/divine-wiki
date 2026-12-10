@@ -1,8 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { useParams } from "next/navigation";
 import { Button } from "@divineskins/ui";
-import { GlowCTA } from "@/components/mdx/GlowCTA";
+import { discordInviteUrl } from "@/lib/config";
 
 const RELOAD_KEY = "divine-wiki:crash-reload";
 const RELOAD_COOLDOWN_MS = 60_000;
@@ -32,6 +33,8 @@ export default function Error({
   reset: () => void;
 }) {
   const main = useRef<HTMLElement>(null);
+  const params = useParams<{ lang?: string }>();
+  const lang = params?.lang ?? "en";
 
   // Layout effect: hide the crash screen before it paints when we reload,
   // since the old page stays on screen until the new one arrives.
@@ -40,45 +43,61 @@ export default function Error({
     if (reloadOnce() && main.current) main.current.style.visibility = "hidden";
   }, [error]);
 
+  // The main site's empty-state pattern (its ErrorBoundary, the catalog's
+  // "No skins found"): the crying bee, a plain title, one line, pill buttons.
+  // Static markup only, since it renders right after something failed.
   return (
     <main
       ref={main}
-      className="relative flex min-h-[70vh] flex-1 flex-col items-center justify-center px-6 py-24 text-center"
+      className="flex min-h-[70vh] flex-1 items-center justify-center px-4 py-12 text-center"
     >
-      <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(239,68,68,0.15),transparent_60%)]"
-        aria-hidden
-      />
-
-      <p className="text-divine-error text-xs font-[var(--font-ui)] font-semibold tracking-[0.3em] uppercase">
-        Something broke
-      </p>
-      <h1 className="text-divine-text mt-3 text-5xl font-[var(--font-hero)] font-extrabold tracking-tight md:text-7xl">
-        <span className="divine-gradient-text">Crash</span> reported
-      </h1>
-      <p className="text-divine-text-muted mt-5 max-w-xl text-base font-[var(--font-section)] md:text-lg">
-        The page hit an error and stopped rendering. Try once more - if it
-        happens again, drop us a note in Discord with the digest below.
-      </p>
-
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <Button onClick={() => window.location.reload()}>Try again</Button>
-        <GlowCTA href="/en/docs" size="lg" variant="ghost">
-          Back to docs
-        </GlowCTA>
+      <div className="mx-auto max-w-md">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static art on a crash screen */}
+        <img
+          src="/brand/empty-state.webp"
+          alt=""
+          aria-hidden
+          width={120}
+          height={120}
+          className="mx-auto mb-4 size-[120px] object-contain"
+        />
+        <h1 className="text-divine-text mb-2 text-xl font-medium">
+          Something went wrong
+        </h1>
+        <p className="text-divine-text-muted text-base leading-relaxed">
+          That one&apos;s on us. Refresh the page, and if it keeps happening,
+          tell us on{" "}
+          <a
+            href={discordInviteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-divine-primary-light hover:underline"
+          >
+            Discord
+          </a>
+          .
+        </p>
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-3.5">
+          <Button
+            onClick={() => window.location.reload()}
+            className="w-full px-6 text-base sm:w-auto"
+          >
+            Refresh page
+          </Button>
+          <Button
+            asChild
+            variant="secondary"
+            className="w-full px-6 text-base sm:w-auto"
+          >
+            <a href={`/${lang}/docs`}>Back to docs</a>
+          </Button>
+        </div>
+        {error.digest ? (
+          <p className="text-divine-muted mt-6 font-mono text-xs">
+            Error ID: {error.digest}
+          </p>
+        ) : null}
       </div>
-
-      {error.digest ? (
-        <details className="border-divine-border bg-divine-surface text-divine-text-muted mt-10 max-w-lg rounded-[8px] border px-4 py-3 text-left text-xs">
-          <summary className="text-divine-text cursor-pointer">
-            Error details
-          </summary>
-          <pre className="mt-2 overflow-x-auto break-all whitespace-pre-wrap">
-            digest: {error.digest}
-            {error.message ? `\nmessage: ${error.message}` : ""}
-          </pre>
-        </details>
-      ) : null}
     </main>
   );
 }

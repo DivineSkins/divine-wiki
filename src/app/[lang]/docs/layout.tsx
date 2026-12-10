@@ -1,5 +1,6 @@
 import { Button } from "@divineskins/ui";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
+import type { LayoutTab } from "fumadocs-ui/layouts/shared";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { SHARED_SECTIONS, source } from "@/lib/source";
 import { baseOptions } from "@/lib/layout.shared";
@@ -9,6 +10,8 @@ import { AppearanceSettings } from "@/components/appearance-settings";
 import { SidebarSeparatorWithContribute } from "@/components/sidebar-contribute";
 import { SidebarRailTooltip } from "@/components/sidebar-rail-tooltip";
 import { DiscordLogo, GitHubLogo } from "@/components/brand-logos";
+import { GameGlyph } from "@/components/game-glyph";
+import { hasGameGlyph } from "@/lib/game-glyphs";
 import {
   contributeSidebarNodeId,
   discordInviteUrl,
@@ -53,6 +56,22 @@ function appendContributeNode(root: PageTree.Root): PageTree.Root {
   return { ...root, children: withSentinel(mapNodes(root.children)) };
 }
 
+/**
+ * The game switcher's icons: each game's glyph tile, as in the navbar's Guides
+ * menu, in place of the colour app icons the meta.json `icon` names (those
+ * stay for guides that show a game's logo in their content).
+ */
+const gameSwitcherTabs = {
+  transform: (option: LayoutTab): LayoutTab => {
+    const slug = option.url.match(/\/docs\/([^/#?]+)/)?.[1];
+    if (!slug || !hasGameGlyph(slug)) return option;
+    return {
+      ...option,
+      icon: <GameGlyph slug={slug} className="size-full rounded-[6px]" />,
+    };
+  },
+};
+
 export default async function Layout({
   params,
   children,
@@ -85,6 +104,7 @@ export default async function Layout({
         tree={tree}
         {...baseOptions(lang)}
         sidebar={{
+          tabs: gameSwitcherTabs,
           components: { Separator: SidebarSeparatorWithContribute },
           // One flat icon row: Discord + GitHub on the left, the
           // appearance gear on the right. Replaces fumadocs' boxed
