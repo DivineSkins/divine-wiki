@@ -184,6 +184,55 @@ try {
   writeFileSync(GAMES_OUT, "{}\n");
 }
 
+// --- Pages each locale has no translation of ------------------------------
+// Per locale: "<game>/*" for a game with no translated pages at all, or one
+// page's path ("lol/tools/flint"). Those URLs redirect to the English page
+// (next.config.mjs), and links skip the redirect (src/lib/untranslated.ts).
+
+const UNTRANSLATED_OUT = resolve("src/lib/untranslated.json");
+const DOCS_DIR = resolve("content/docs");
+
+/** URL paths of the pages in a game's folder: "lol", "lol/tools/flint". */
+function listPagePaths(locale, game) {
+  const dir = resolve(DOCS_DIR, locale, game);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true })
+    .filter((file) => file.endsWith(".mdx"))
+    .map((file) =>
+      `${game}/${file.replaceAll("\\", "/")}`
+        .replace(/\.mdx$/, "")
+        .replace(/\/index$/, ""),
+    );
+}
+
+function buildUntranslated() {
+  const games = Object.keys(buildGamesIndex());
+  const untranslated = {};
+  for (const locale of readdirSync(DOCS_DIR)) {
+    if (locale === "en" || !statSync(resolve(DOCS_DIR, locale)).isDirectory())
+      continue;
+    untranslated[locale] = games.flatMap((game) => {
+      const translated = new Set(listPagePaths(locale, game));
+      if (translated.size === 0) return [`${game}/*`];
+      return listPagePaths("en", game)
+        .filter((path) => !translated.has(path))
+        .sort();
+    });
+  }
+  return untranslated;
+}
+
+try {
+  const untranslated = buildUntranslated();
+  writeFileSync(UNTRANSLATED_OUT, JSON.stringify(untranslated, null, 2) + "\n");
+  console.log(
+    `untranslated.json generated: ${Object.keys(untranslated).length} locales`,
+  );
+} catch (err) {
+  console.warn("Could not generate untranslated.json:", err.message);
+  writeFileSync(UNTRANSLATED_OUT, "{}\n");
+}
+
 // --- Last-commit date per content file, for the sitemap's <lastmod> -------
 // The one step here that runs git (no shell). Keys are paths relative to
 // content/docs ("en/lol/tools/index.mdx").

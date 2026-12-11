@@ -1,3 +1,5 @@
+import { translatedHref } from "@/lib/untranslated";
+
 // Content MDX (English and Crowdin-managed locales alike) links internally
 // with locale-less absolute paths like `/docs/lol/tools`. Those must stay
 // locale-less in the files — translated content is byte-synced from English
@@ -20,5 +22,5 @@ export function localizeHref(
       href.startsWith(`${root}#`) ||
       href.startsWith(`${root}?`),
   );
-  return localizable ? `/${lang}${href}` : href;
+  return localizable ? translatedHref(`/${lang}${href}`) : href;
 }

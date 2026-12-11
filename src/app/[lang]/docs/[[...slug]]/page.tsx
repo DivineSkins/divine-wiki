@@ -16,6 +16,7 @@ import { getMDXComponents } from "@/mdx-components";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { localizeHref } from "@/lib/localize-href";
+import { isUntranslated } from "@/lib/untranslated";
 import Link from "next/link";
 import { homePath, i18n, ogLanguageBlacklist } from "@/lib/i18n";
 import { baseUrl, githubRepoUrl } from "@/lib/config";
@@ -242,7 +243,12 @@ export async function generateStaticParams() {
   if (process.env.NODE_ENV === "development") {
     return [];
   }
-  return source.generateParams();
+  // Untranslated pages redirect to English before they'd render.
+  return source
+    .generateParams()
+    .filter(
+      ({ lang, slug }) => !isUntranslated(`/${lang}/docs/${slug.join("/")}`),
+    );
 }
 
 export async function generateMetadata(
@@ -288,9 +294,7 @@ export async function generateMetadata(
   ];
 
   // hreflang: advertise only locales that actually have this page. A locale
-  // without a translation still resolves, to the English file under its own
-  // URL (isFallbackPage), so listing it would point Google at English content
-  // under a non-English URL. Those views canonicalize to the English URL.
+  // without a translation (isFallbackPage) redirects to the English URL.
   // A shared section's copy in another game points at the default game's
   // copy (canonicalSlugs), so search engines index it once.
   const indexed = canonicalSlugs(slug);
