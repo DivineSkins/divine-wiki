@@ -1,5 +1,6 @@
 import { SHARED_SECTIONS, source } from "@/lib/source";
 import { GAMES, type GameEntry, type GameStatusLabels } from "@/lib/games";
+import { translatedHref } from "@/lib/untranslated";
 
 /**
  * English guides in a game segment. Index pages don't count: the segment's own
@@ -32,7 +33,7 @@ export function listGames(lang: string, labels: GameStatusLabels): GameEntry[] {
       slug: game.slug,
       name: game.name,
       cover: game.cover,
-      href: guides > 0 ? `/${lang}/docs/${game.slug}` : null,
+      href: guides > 0 ? translatedHref(`/${lang}/docs/${game.slug}`) : null,
       status:
         guides === 0
           ? labels.comingSoon

@@ -31,6 +31,7 @@ import { GitHubLogo } from "@/components/brand-logos";
 import { useMessages } from "@/lib/hooks/useMessages";
 import { PremiumCard } from "@/components/mdx/PremiumCard";
 import { acceptsGuides, GAMES, type Game } from "@/lib/games";
+import { translatedHref } from "@/lib/untranslated";
 
 interface PickerContextValue {
   open: () => void;
@@ -164,7 +165,7 @@ function PickerSteps() {
             </PremiumCard>
             <PremiumCard
               title={p.manualGithubTitle}
-              href={`/${lang}/docs/${game.slug}/contributing`}
+              href={translatedHref(`/${lang}/docs/${game.slug}/contributing`)}
               icon={<GitHubLogo className="h-5 w-5" />}
             >
               {p.manualGithubBody}

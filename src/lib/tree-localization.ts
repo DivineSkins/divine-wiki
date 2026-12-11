@@ -3,6 +3,7 @@ import * as fs from "fs";
 import { Node, Root } from "fumadocs-core/page-tree";
 import { DocsLayoutProps } from "fumadocs-ui/layouts/docs";
 import * as path from "path";
+import { translatedHref } from "@/lib/untranslated";
 
 /**
  * Returns a function resolving `{meta.x.title}`-style placeholders against
@@ -102,6 +103,12 @@ export function localizePageTree(
       }
       return;
     }
+
+    // Untranslated pages link straight to English instead of via a redirect.
+    if ("type" in node && node.type === "page")
+      node.url = translatedHref(node.url);
+    if ("type" in node && node.type === "folder" && node.index)
+      node.index.url = translatedHref(node.index.url);
 
     if (translateName && "name" in node && typeof node.name === "string")
       node.name = translateString(node.name);

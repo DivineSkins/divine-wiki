@@ -79,8 +79,8 @@ export function isDuplicateCopy(slugs: string[]): boolean {
  * True when a locale has no translation of the page, so the loader serves the
  * English file under that locale's URL. `path` keeps the file's own locale
  * folder ("en/deadlock/tools/index.mdx") while `locale` is the one asked for.
- * These views are for readers, not search engines: they canonicalize to the
- * English URL and stay out of hreflang and the sitemap.
+ * Their URLs redirect to English (src/lib/untranslated.ts) and stay out of
+ * hreflang and the sitemap.
  */
 export function isFallbackPage(page: { path: string; locale?: string }) {
   return page.locale !== undefined && !page.path.startsWith(`${page.locale}/`);

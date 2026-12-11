@@ -1,6 +1,25 @@
+import { readFileSync } from "node:fs";
 import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
+
+// Pages a locale has no translation of go to the English page, so a guide
+// doesn't exist under several URLs with the same English text. The list comes
+// from scripts/prebuild.mjs: adding a translation drops its redirect.
+const untranslated = JSON.parse(
+  readFileSync(new URL("./src/lib/untranslated.json", import.meta.url), "utf8"),
+);
+const untranslatedRedirects = Object.entries(untranslated).flatMap(
+  ([lang, paths]) =>
+    paths.map((path) => {
+      const pattern = path.replace(/\/\*$/, "/:path*");
+      return {
+        source: `/${lang}/docs/${pattern}`,
+        destination: `/en/docs/${pattern}`,
+        permanent: true,
+      };
+    }),
+);
 
 /** @type {import('next').NextConfig} */
 const config = {
@@ -147,6 +166,7 @@ const config = {
         destination: "/:lang/docs/lol",
         permanent: false,
       },
+      ...untranslatedRedirects,
     ];
   },
   // The bare domain is the English homepage. A rewrite, not a redirect: the
